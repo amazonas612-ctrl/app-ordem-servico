@@ -1,0 +1,21 @@
+{
+"name": "Gerador de Ordem de Serviço - RICO",
+"short_name": "OS RICO",
+"description": "Gerador profissional de Ordens de Serviço.",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#0b0f19",
+"theme_color": "#d97706",
+"icons": [
+{
+"src": "https://cdn-icons-png.flaticon.com/512/2904/2904975.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "https://cdn-icons-png.flaticon.com/512/2904/2904975.png",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}
