@@ -1,13 +1,146 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Ordem de Serviço</title>
+    <title>Gerador de Ordem de Serviço - RICO</title>
     <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #f1f5f9; }
+        .paper-sheet { background-color: #ffffff; color: #000000; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .input-group { background-color: #1e293b !important; border: 1px solid #475569 !important; color: #ffffff !important; padding: 12px; border-radius: 8px; width: 100%; font-size: 14px; }
+    </style>
 </head>
-<body>
-    <h1>Bem-vindo ao Gerador de Ordem de Serviço</h1>
-    <script src="voice.js"></script>
+<body class="min-h-screen py-6 px-4">
+    <main class="max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
+        <h1 class="text-2xl font-extrabold text-white mb-6 flex items-center gap-3">
+            <i class="fa-solid fa-file-invoice-dollar text-amber-500"></i> Gerador de OS - RICO
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <input type="text" id="input-orgao" placeholder="Empresa Solicitante" class="input-group" oninput="atualizarOS()">
+                <input type="text" id="input-motorista" placeholder="Nome do Motorista" class="input-group" oninput="atualizarOS()">
+                
+                <div class="grid grid-cols-1 gap-4 border-t border-slate-800 pt-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-amber-900/30">
+                        <label class="block text-xs font-bold text-amber-500 uppercase mb-2">Dados de Início</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" id="input-data-ini" class="input-group" oninput="atualizarOS()">
+                            <input type="time" id="input-hora-ini" class="input-group" oninput="atualizarOS()">
+                        </div>
+                        <input type="number" id="input-km-ini" placeholder="KM Inicial" class="input-group mt-2" oninput="atualizarOS()">
+                        <label class="block mt-2 text-[10px] text-slate-400">Foto de Início:</label>
+                        <input type="file" accept="image/*" class="w-full text-xs text-slate-400 mt-1" onchange="lerFoto(this, 'preview-img-ini')">
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-emerald-900/30">
+                        <label class="block text-xs font-bold text-emerald-500 uppercase mb-2">Dados de Finalização</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" id="input-data-fim" class="input-group" oninput="atualizarOS()">
+                            <input type="time" id="input-hora-fim" class="input-group" oninput="atualizarOS()">
+                        </div>
+                        <input type="number" id="input-km-fim" placeholder="KM Final" class="input-group mt-2" oninput="atualizarOS()">
+                        <label class="block mt-2 text-[10px] text-slate-400">Foto de Final:</label>
+                        <input type="file" accept="image/*" class="w-full text-xs text-slate-400 mt-1" onchange="lerFoto(this, 'preview-img-fim')">
+                    </div>
+                </div>
+            </div>
+
+            <div id="os-paper" class="paper-sheet p-6 w-full text-black space-y-4">
+                <div class="border-b-2 border-black pb-2 text-center">
+                    <h2 class="text-xl font-black uppercase">Ordem de Serviço</h2>
+                </div>
+                <div class="text-sm font-bold border-b border-black pb-2">
+                    <p>Empresa: <span id="preview-orgao" class="font-normal">-</span></p>
+                    <p>Motorista: <span id="preview-motorista" class="font-normal">-</span></p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-xs font-bold bg-slate-100 p-2 rounded">
+                    <p>Total KM: <span id="preview-km-total" class="font-normal">0</span></p>
+                    <p>Duração: <span id="preview-tempo" class="font-normal">0h 0m</span></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase underline">Início</p>
+                        <p class="text-[9px]" id="preview-data-ini-text">-</p>
+                        <p class="text-[9px] font-bold">KM: <span id="preview-km-ini-text" class="font-normal">0</span></p>
+                        <img id="preview-img-ini" src="https://placehold.co/200x150/e2e8f0/94a3b8?text=Sem+Foto" class="w-full h-24 object-cover rounded border shadow-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase underline">Final</p>
+                        <p class="text-[9px]" id="preview-data-fim-text">-</p>
+                        <p class="text-[9px] font-bold">KM: <span id="preview-km-fim-text" class="font-normal">0</span></p>
+                        <img id="preview-img-fim" src="https://placehold.co/200x150/e2e8f0/94a3b8?text=Sem+Foto" class="w-full h-24 object-cover rounded border shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="baixarOS()" class="w-full bg-amber-600 py-4 rounded-xl font-bold hover:bg-amber-500 transition text-white shadow-lg">
+            <i class="fa-solid fa-download mr-2"></i> Baixar OS (Imagem)
+        </button>
+    </main>
+
+    <script>
+        function lerFoto(input, imgId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { document.getElementById(imgId).src = e.target.result; };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function atualizarOS() {
+            document.getElementById('preview-orgao').textContent = document.getElementById('input-orgao').value || "-";
+            document.getElementById('preview-motorista').textContent = document.getElementById('input-motorista').value || "-";
+
+            const kmIni = parseFloat(document.getElementById('input-km-ini').value) || 0;
+            const kmFim = parseFloat(document.getElementById('input-km-fim').value) || 0;
+            document.getElementById('preview-km-total').textContent = (kmFim - kmIni).toFixed(0);
+            document.getElementById('preview-km-ini-text').textContent = kmIni;
+            document.getElementById('preview-km-fim-text').textContent = kmFim;
+
+            const dIniVal = document.getElementById('input-data-ini').value;
+            const hIniVal = document.getElementById('input-hora-ini').value;
+            const dFimVal = document.getElementById('input-data-fim').value;
+            const hFimVal = document.getElementById('input-hora-fim').value;
+
+            document.getElementById('preview-data-ini-text').textContent = dIniVal ? `${dIniVal.split('-').reverse().join('/')} ${hIniVal}` : "-";
+            document.getElementById('preview-data-fim-text').textContent = dFimVal ? `${dFimVal.split('-').reverse().join('/')} ${hFimVal}` : "-";
+
+            if (dIniVal && hIniVal && dFimVal && hFimVal) {
+                const dIni = new Date(`${dIniVal}T${hIniVal}`);
+                const dFim = new Date(`${dFimVal}T${hFimVal}`);
+                if (dFim > dIni) {
+                    const diffMs = dFim - dIni;
+                    const horas = Math.floor(diffMs / 3600000);
+                    const mins = Math.floor((diffMs % 3600000) / 60000);
+                    document.getElementById('preview-tempo').textContent = `${horas}h ${mins}m`;
+                }
+            }
+        }
+
+        function baixarOS() {
+            html2canvas(document.getElementById('os-paper'), { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `OS_${document.getElementById('input-orgao').value || 'OS'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('PWA ativo!'))
+                    .catch(err => console.log('Erro no Service Worker, mas o app funciona!'));
+            });
+        }
+    </script>
 </body>
 </html>
