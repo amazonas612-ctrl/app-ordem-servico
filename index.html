@@ -1,12 +1,48 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Ordem de jean</title>
-    <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Ordem de Serviço de Jean</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f6f8; }
+.container { max-width: 500px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+h1 { text-align: center; color: #333; }
+label { display: block; margin-bottom: 8px; color: #666; }
+input[type="text"], input[type="number"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+button:hover { background-color: #218838; }
+</style>
 </head>
 <body>
-    <h1>Bem-vindo ao Gerador de Ordem de Serviço</h1>
-<script src=voice.js"></script>
+<div class="container">
+<h1>Gerador de Ordem de Serviço</h1>
+<form id="osForm">
+<label for="cliente">Nome do Cliente:</label>
+<input type="text" id="cliente" name="cliente" required>
+<label for="origem">Origem:</label>
+<input type="text" id="origem" name="origem" required>
+<label for="destino">Destino:</label>
+<input type="text" id="destino" name="destino" required>
+<label for="valor">Valor da Corrida (R$):</label>
+<input type="number" id="valor" name="valor" step="0.01" required>
+<button type="button" onclick="gerarOS()">Gerar Ordem de Serviço</button>
+</form>
+</div>
+<script src="voice.js"></script>
+<script>
+function gerarOS() {
+const cliente = document.getElementById('cliente').value;
+const origem = document.getElementById('origem').value;
+const destino = document.getElementById('destino').value;
+const valor = document.getElementById('valor').value;
+if (cliente && origem && destino && valor) {
+alert(Ordem de Serviço gerada com sucesso!\n\nCliente: ${cliente}\nOrigem: ${origem}\nDestino: ${destino}\nValor: R$ ${parseFloat(valor).toFixed(2)});
+} else {
+alert('Por favor, preencha todos os campos!');
+}
+}
+</script>
+</body>
 </html>
